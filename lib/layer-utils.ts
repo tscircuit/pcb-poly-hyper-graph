@@ -32,27 +32,32 @@ export const mapLayerNameToZ = (
   layerName: string,
   layerCount: number,
 ): number | undefined => {
+  const safeLayerCount = Number.isFinite(layerCount)
+    ? Math.floor(layerCount)
+    : 0
+  if (safeLayerCount <= 0) return undefined
+
   const normalized = layerName.trim().toLowerCase()
   if (normalized === "top") return 0
-  if (normalized === "bottom") return Math.max(0, layerCount - 1)
+  if (normalized === "bottom") return safeLayerCount - 1
 
   const innerMatch = normalized.match(/^inner(\d+)$/)
   if (innerMatch?.[1]) {
     const z = Number(innerMatch[1])
-    return z >= 0 && z < layerCount ? z : undefined
+    return z >= 1 && z < safeLayerCount - 1 ? z : undefined
   }
 
   const layerMatch = normalized.match(/^layer(\d+)$/)
   if (layerMatch?.[1]) {
     const oneBasedLayer = Number(layerMatch[1])
     const z = oneBasedLayer - 1
-    return z >= 0 && z < layerCount ? z : undefined
+    return z >= 0 && z < safeLayerCount ? z : undefined
   }
 
   const zMatch = normalized.match(/^z(\d+)$/)
   if (zMatch?.[1]) {
     const z = Number(zMatch[1])
-    return z >= 0 && z < layerCount ? z : undefined
+    return z >= 0 && z < safeLayerCount ? z : undefined
   }
 
   return undefined

@@ -19,7 +19,28 @@ export const getOffsetPolygonPoints = (params: {
   verticesOnly?: boolean
 }): Point[] => {
   const { polygon, clearance, verticesOnly = false } = params
-  const pts = polygon.points
+  const DUPLICATE_EPS_SQ = 1e-20
+  const pts: Point[] = []
+  for (const pt of polygon.points) {
+    const prev = pts[pts.length - 1]
+    if (prev) {
+      const dx = pt.x - prev.x
+      const dy = pt.y - prev.y
+      if (dx * dx + dy * dy <= DUPLICATE_EPS_SQ) continue
+    }
+    pts.push(pt)
+  }
+  while (pts.length > 1) {
+    const first = pts[0]!
+    const last = pts[pts.length - 1]!
+    const dx = last.x - first.x
+    const dy = last.y - first.y
+    if (dx * dx + dy * dy <= DUPLICATE_EPS_SQ) {
+      pts.pop()
+    } else {
+      break
+    }
+  }
   const n = pts.length
   if (n < 3) return []
 

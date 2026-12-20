@@ -37,6 +37,21 @@ export const resolveConstraintCrossings = (
   const edgeSplits = new Map<number, Split[]>()
 
   const outPts = pts.slice()
+  const COINCIDENT_EPS_SQ = 1e-14
+
+  const getOrAddIntersectionPoint = (ix: number, iy: number): number => {
+    for (let pi = 0; pi < outPts.length; pi++) {
+      const p = outPts[pi]!
+      const dx = p.x - ix
+      const dy = p.y - iy
+      if (dx * dx + dy * dy < COINCIDENT_EPS_SQ) {
+        return pi
+      }
+    }
+    const newIdx = outPts.length
+    outPts.push({ x: ix, y: iy })
+    return newIdx
+  }
 
   for (let i = 0; i < constraintEdges.length; i++) {
     for (let j = i + 1; j < constraintEdges.length; j++) {
@@ -62,8 +77,7 @@ export const resolveConstraintCrossings = (
       if (t > 1e-6 && t < 1 - 1e-6 && u > 1e-6 && u < 1 - 1e-6) {
         const ix = p1.x + t * d1x
         const iy = p1.y + t * d1y
-        const newIdx = outPts.length
-        outPts.push({ x: ix, y: iy })
+        const newIdx = getOrAddIntersectionPoint(ix, iy)
 
         if (!edgeSplits.has(i)) edgeSplits.set(i, [])
         edgeSplits.get(i)!.push({ t, idx: newIdx })
@@ -94,10 +108,13 @@ export const resolveConstraintCrossings = (
     const [startIdx, endIdx] = constraintEdges[ei]!
     let prev = startIdx
     for (const split of splits) {
+      if (split.idx === prev) continue
       outEdges.push([prev, split.idx])
       prev = split.idx
     }
-    outEdges.push([prev, endIdx])
+    if (prev !== endIdx) {
+      outEdges.push([prev, endIdx])
+    }
   }
 
   return { pts: outPts, constraintEdges: outEdges, hadCrossings: true }

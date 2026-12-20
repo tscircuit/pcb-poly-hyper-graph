@@ -1,5 +1,4 @@
-const edgeKey = (a: number, b: number) =>
-  a < b ? a * 100000 + b : b * 100000 + a
+const edgeKey = (a: number, b: number) => (a < b ? `${a}:${b}` : `${b}:${a}`)
 
 export const stitchRings = (
   ringA: number[],
@@ -8,7 +7,7 @@ export const stitchRings = (
   const edgeA = ringA.map((v, i) => [v, ringA[(i + 1) % ringA.length]] as const)
   const edgeB = ringB.map((v, i) => [v, ringB[(i + 1) % ringB.length]] as const)
 
-  const sharedKeys = new Set<number>()
+  const sharedKeys = new Set<string>()
   for (const [a1, a2] of edgeA) {
     if (a2 === undefined) continue
     for (const [b1, b2] of edgeB) {
